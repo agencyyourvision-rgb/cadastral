@@ -132,6 +132,18 @@ if(form){
   });
 }
 
+/* ---------- vídeos (modal) ---------- */
+const vm=$('#vmodal');
+if(vm){
+  const vf=$('#vFrame'); let vLast=null;
+  const openV=id=>{ vLast=document.activeElement; vf.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3" title="Vídeo" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'; vm.classList.add('open'); vm.setAttribute('aria-hidden','false'); lockScroll(); setTimeout(()=>$('#vClose').focus(),200); };
+  const closeV=()=>{ if(!vm.classList.contains('open')) return; vm.classList.remove('open'); vm.setAttribute('aria-hidden','true'); setTimeout(()=>{ vf.innerHTML=''; },300); unlockScroll(); if(vLast) vLast.focus({preventScroll:true}); };
+  document.addEventListener('click',e=>{ const b=e.target.closest('[data-video]'); if(b){ e.preventDefault(); openV(b.dataset.video); } });
+  $('#vClose').addEventListener('click',closeV);
+  vm.addEventListener('click',e=>{ if(e.target===vm) closeV(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeV(); });
+}
+
 /* ---------- glossário ---------- */
 const gIn=$('#glossIn');
 if(gIn){
@@ -249,10 +261,10 @@ const exp=$('#explorer');
 if(exp){
   const D={
     area:{k:'Correção de áreas',h:'A área registada não é a verdadeira.',p:'Medimos e comparamos com os documentos. Se a área estiver errada, preparamos o processo para a corrigir no cadastro.'},
-    estrema:{k:'Retificação de estremas',h:'O limite com o vizinho está no sítio errado.',p:'Acertamos a linha que separa os dois terrenos. Quando é preciso, os confinantes participam e dão o seu acordo.'},
-    titular:{k:'Atualização de titulares',h:'A propriedade mudou de dono.',p:'Depois de uma compra, herança ou doação, o cadastro deve ficar em nome do dono atual.'},
-    juntar:{k:'Anexação ou emparcelamento',h:'Quer juntar dois terrenos num só.',p:'Juntar terrenos vizinhos numa só propriedade. Ajuda a simplificar a gestão e os documentos.'},
-    dividir:{k:'Fracionamento ou destaque',h:'Quer dividir um terreno em partes.',p:'Seja para vender uma parte, partilhar uma herança ou construir, o terreno é dividido e cada parte fica com os seus limites.'},
+    estrema:{k:'Retificação de estremas',h:'O limite com o prédio confinante está no sítio errado.',p:'Acertamos a linha que separa os dois terrenos. Quando é preciso, os confinantes participam e dão o seu acordo.'},
+    titular:{k:'Atualização de titulares',h:'O prédio mudou de titular.',p:'Depois de uma compra, herança ou doação, a informação cadastral deve refletir o titular atual.'},
+    juntar:{k:'Anexação ou emparcelamento',h:'Quer juntar dois prédios num só.',p:'Juntar prédios confinantes num só. Ajuda a simplificar a gestão e os documentos.'},
+    dividir:{k:'Fracionamento ou destaque',h:'Quer fracionar (dividir) um prédio.',p:'Seja para vender uma parte, partilhar uma herança ou construir, o terreno é dividido e cada parte fica com os seus limites.'},
     eliminar:{k:'Eliminação de prédio',h:'A propriedade deixou de existir como tal.',p:'Por exemplo, quando foi totalmente integrada noutra. O registo antigo é retirado do cadastro.'}
   };
   const A='120,90 300,70 320,290 140,310', B='300,70 470,85 480,280 320,290';
@@ -293,7 +305,7 @@ if(diag){
   function show(i,dir){
     const from=steps[cur], to=steps[i]; cur=i;
     const pct=Math.min(1,i/total)*100; prog.style.width=pct+'%'; pinI.style.left=pct+'%';
-    cnt.textContent = i<total ? `Pergunta ${i+1} de ${total}` : 'O seu ponto de partida';
+    cnt.textContent = i<total ? `Pergunta ${i+1} de ${total}` : 'O seu pedido de análise';
     back.disabled = i===0; back.style.visibility = i===0?'hidden':'visible';
     nav.style.display = i<total ? 'flex' : 'none';
     updateNext();
@@ -315,40 +327,41 @@ if(diag){
   $('#dRestart').addEventListener('click',()=>{ Object.keys(ans).forEach(k=>delete ans[k]); $$('.ans',diag).forEach(x=>x.setAttribute('aria-pressed','false')); show(0,-1); });
 
   const L={
-    motivo:{vender:'Vai vender, comprar ou doar',heranca:'Recebeu uma herança',vizinho:'Tem um problema com um vizinho',area:'A área não bate certo',dividir:'Quer dividir ou juntar terrenos',naosei:'Ainda não sabe bem'},
+    motivo:{vender:'Vai vender, comprar ou doar',heranca:'Recebeu uma herança',vizinho:'Tem um problema com um confinante',area:'A área não bate certo',dividir:'Quer fracionar ou juntar terrenos',naosei:'Ainda não sabe bem'},
     tipo:{rustico:'Terreno (rústico)',urbano:'Casa ou edifício (urbano)',misto:'Terreno com casa (misto)',naosei:'Não sabe o tipo'},
     cad:{sim:'Já está no cadastro',nao:'Ainda não está no cadastro',naosei:'Não sabe se está no cadastro'},
     docs:{caderneta:'Caderneta predial',certidao:'Certidão do registo predial',plantas:'Plantas ou levantamentos antigos',escritura:'Escritura ou título de compra',nenhum:'Nenhum documento'}
   };
   const T={
-    vender:'Antes de vender, confirme que o terreno está certo no papel.',
-    heranca:'Numa herança, o primeiro passo é saber exatamente o que se herdou.',
-    vizinho:'Num desacordo com um vizinho, uma análise técnica neutra ajuda muito.',
-    area:'Uma área que não bate certo costuma ter solução.',
-    dividir:'Dividir ou juntar terrenos exige um cadastro atualizado.',
-    naosei:'Não faz mal não saber. É para isso que serve a primeira análise.'
+    vender:'Antes de uma transação, convém confirmar que os registos do prédio estão harmonizados.',
+    heranca:'Numa herança, o primeiro passo é perceber a situação real do prédio herdado.',
+    vizinho:'Num desacordo com um confinante, uma análise técnica neutra ajuda muito.',
+    area:'Uma área que não bate certo merece ser analisada com cuidado.',
+    dividir:'Fracionar ou juntar prédios exige registos atualizados e conformes.',
+    naosei:'Não faz mal não saber. É para isso que serve a análise.'
   };
   const X={
-    vender:'Para vender, doar ou trocar, é obrigatório ter a RGG: o desenho exato do terreno com coordenadas.',
-    heranca:'Pode ser preciso atualizar o titular no cadastro e, se a herança for dividida, dividir o terreno.',
-    vizinho:'Para acertar a estrema, os confinantes podem ter de participar e dar o seu acordo.',
-    area:'O caminho costuma passar pela correção de áreas ou pela retificação de estremas.',
+    vender:'Numa venda, compra ou doação, o prédio deve ter os registos harmonizados: matriz predial, registo predial, configuração geométrica e área.',
+    heranca:'Será importante verificar se a herança está atualizada na matriz e no registo predial, e se há partilha ou fracionamento a fazer.',
+    vizinho:'Poderá estar em causa uma retificação de estremas, em que os confinantes podem ter de participar e dar o seu acordo.',
+    area:'Poderá estar em causa uma correção de áreas ou uma retificação de estremas.',
     dividir:'Para dividir fala-se em fracionamento ou destaque. Para juntar, em anexação ou emparcelamento.',
-    naosei:'Vamos olhar para os documentos e para o terreno, e explicar-lhe o que encontrámos.'
+    naosei:'Na análise, a Jacinta vai olhar para os documentos e para o prédio, e explicar-lhe o que encontrou.'
   };
   let summary='';
   function buildResult(){
     const m=ans.motivo||'naosei', t=ans.tipo||'naosei', c=ans.cad||'naosei', docs=ans.docs||[];
     $('#rTitle').textContent=T[m];
     let path='';
-    if(c==='sim') path='<b>Corrigir ou atualizar</b> (conservação cadastral). O terreno já está no mapa oficial e o que for preciso mudar é feito sobre esse registo.';
-    else if(c==='nao') path='<b>Inscrever pela primeira vez</b> (execução cadastral).'+((t==='rustico'||t==='misto')?' Para terrenos rústicos e mistos, em algumas zonas, o caminho pode passar pelo BUPi.':'');
-    else path='Na análise descobrimos se o terreno já está no cadastro. A partir daí, o caminho é <b>corrigir ou atualizar</b> o registo existente, ou <b>inscrever pela primeira vez</b>.';
-    $('#rPath').innerHTML=path+' '+X[m];
+    if(c==='sim') path='Se o prédio já estiver no cadastro, poderá tratar-se de um procedimento de <b>conservação cadastral</b> (corrigir ou atualizar).';
+    else if(c==='nao') path='Se o prédio ainda não estiver no cadastro, poderá tratar-se de um procedimento de <b>execução cadastral</b> (inscrever pela primeira vez).'+((t==='rustico'||t==='misto')?' Em algumas zonas, sobretudo no norte do país, poderá passar pelo BUPi.':'');
+    else path='Na análise verifica-se se o prédio já está no cadastro: daí depende se se trata de <b>conservação</b> ou de <b>execução cadastral</b>.';
+    $('#rPath').innerHTML=path+' '+X[m]+' <em>A confirmar na análise.</em>';
+    $('#rSum').innerHTML=[L.motivo[m],L.tipo[t],L.cad[c]].map(x=>'<li>'+x+'</li>').join('');
     const all=['caderneta','certidao','plantas','escritura'];
     const have=docs.filter(d=>d!=='nenhum'), miss=all.filter(d=>!have.includes(d));
     let dh='';
-    if(have.length) dh+='<p>Já tem: <b>'+have.map(d=>L.docs[d]).join(', ')+'</b>. Ótimo ponto de partida.</p>';
+    if(have.length) dh+='<p>Já tem: <b>'+have.map(d=>L.docs[d]).join(', ')+'</b>. Na análise verifica-se se são adequados e suficientes para o seu caso.</p>';
     if(docs.includes('nenhum')) dh+='<p>Não tem documentos à mão? Não faz mal. Dizemos-lhe quais pedir e onde.</p>';
     if(miss.length) dh+='<p style="margin-top:8px">Se conseguir, reúna também: '+miss.map(d=>L.docs[d]).join(', ')+'. Não é obrigatório ter tudo para começar.</p>';
     $('#rDocs').innerHTML=dh;
@@ -358,8 +371,8 @@ if(diag){
   let lines=[];
   const note=$('#rNote');
   const extra=()=>note && note.value.trim() ? note.value.trim() : '';
-  const waMsg=()=>`Olá Jacinta! Fiz o diagnóstico no site da Cadastral.\n\n${lines.map(l=>'• '+l).join('\n')}${extra()?'\n\n'+extra():''}\n\nGostava de ajuda para perceber o próximo passo.`;
-  const formSummary=()=>`Resumo do diagnóstico no site:\n${lines.map(l=>'• '+l).join('\n')}\n\n${extra()?extra()+'\n':'O que se passa, por palavras minhas:\n'}`;
+  const waMsg=()=>`Olá Jacinta! Fiz o pré-diagnóstico no site da Cadastral e gostava de pedir uma análise do meu caso.\n\n${lines.map(l=>'• '+l).join('\n')}${extra()?'\n\n'+extra():''}`;
+  const formSummary=()=>`Pedido de análise (pré-diagnóstico no site):\n${lines.map(l=>'• '+l).join('\n')}\n\n${extra()?extra()+'\n':'O que se passa, por palavras minhas:\n'}`;
   function updateChannels(){ $('#chWa').href=waUrl(waMsg()); }
   if(note) note.addEventListener('input',updateChannels);
   $('#chWa').target='_blank'; $('#chWa').rel='noopener';
@@ -459,9 +472,10 @@ if(anim){
     gsap.timeline({scrollTrigger:{trigger:'.aerial',start:'top 70%'}})
       .fromTo('#aerialPoly',{attr:{'stroke-dashoffset':1},fillOpacity:0},{attr:{'stroke-dashoffset':0},duration:1.6,ease:'power2.inOut'})
       .to('#aerialPoly',{fillOpacity:1,duration:.5})
-      .fromTo('#aerialPin',{y:-120,opacity:0},{y:0,opacity:1,duration:1,ease:'bounce.out'},'-=.3')
-      .fromTo('#aerialRing',{attr:{r:4},opacity:.9},{attr:{r:40},opacity:0,duration:1.6,repeat:-1,repeatDelay:.4,ease:'power2.out'});
-    gsap.fromTo('.aerial .media>img, .aerial .ov',{scale:1.1},{scale:1,transformOrigin:'50% 0%',ease:'none',scrollTrigger:{trigger:'.aerial',start:'top bottom',end:'bottom top',scrub:true}});
+      .fromTo('#aerialPin',{y:-260,opacity:0},{y:0,opacity:1,duration:1,ease:'bounce.out'},'-=.3')
+      .fromTo('.aerial .tagpin',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.5,stagger:.12,ease:'back.out(2)'},'-=.5')
+      .fromTo('#aerialRing',{attr:{r:6},opacity:.9},{attr:{r:70},opacity:0,duration:1.6,repeat:-1,repeatDelay:.4,ease:'power2.out'});
+    gsap.fromTo('.aerial .frame',{scale:1.06},{scale:1,transformOrigin:'60% 50%',ease:'none',scrollTrigger:{trigger:'.aerial',start:'top bottom',end:'bottom top',scrub:true}});
   }
   $$('.imgband>img, .xcard>img').forEach(im=>gsap.fromTo(im,{yPercent:-6,scale:1.1},{yPercent:6,scale:1.1,ease:'none',scrollTrigger:{trigger:im.parentElement,start:'top bottom',end:'bottom top',scrub:true}}));
 
